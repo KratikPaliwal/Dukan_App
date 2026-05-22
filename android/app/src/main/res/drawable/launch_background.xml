@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Custom launch splash screen matching app theme -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Pure black background matching AppTheme.scaffoldBg = #000000 -->
+    <item android:drawable="@color/splash_bg" />
+
+    <!-- Centered orange circle with "P" -->
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/splash_logo" />
+    </item>
+</layer-list>

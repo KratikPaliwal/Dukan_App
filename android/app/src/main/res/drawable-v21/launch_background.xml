@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch background for Android API 21+ -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Pure black background -->
+    <item android:drawable="@color/splash_bg" />
+
+    <!-- Centered orange P logo -->
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/splash_logo" />
+    </item>
+</layer-list>

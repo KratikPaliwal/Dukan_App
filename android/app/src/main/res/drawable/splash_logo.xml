@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash logo: Orange circle (120dp) with white "P" text
+  Matches the app's SplashScreen design exactly
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="160dp"
+    android:viewportWidth="120"
+    android:viewportHeight="160">
+
+    <!-- Orange glow shadow circle (slightly larger, semi-transparent) -->
+    <path
+        android:fillColor="#4DFF9500"
+        android:pathData="M60,72 m-64,0 a64,64 0 1,0 128,0 a64,64 0 1,0 -128,0" />
+
+    <!-- Main orange circle -->
+    <path
+        android:fillColor="#FF9500"
+        android:pathData="M60,72 m-56,0 a56,56 0 1,0 112,0 a56,56 0 1,0 -112,0" />
+
+    <!-- White "P" letter (centered in circle) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43,44 L43,100 L53,100 L53,80 L67,80
+                          C78,80 85,73 85,62
+                          C85,51 78,44 67,44 Z
+                          M53,54 L66,54
+                          C72,54 75,57 75,62
+                          C75,67 72,70 66,70
+                          L53,70 Z" />
+
+    <!-- App name below -->
+    <path
+        android:fillColor="#FF9500"
+        android:pathData="M0,0" />
+
+</vector>
