@@ -634,10 +634,9 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
 
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true, // Allow it to take more space
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        // Delay for the slide animation to finish
         Future.delayed(const Duration(milliseconds: 400), () {
           if (ctx.mounted) {
             focusNode.requestFocus();
@@ -646,15 +645,16 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         });
 
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: BoxDecoration(
+            color: AppTheme.cardBg,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: AppTheme.primary.withValues(alpha: 0.3), width: 1.5)),
           ),
           padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24, // Push up with keyboard
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
             left: 24,
             right: 24,
-            top: 24,
+            top: 12,
           ),
           child: Form(
             key: formKey,
@@ -662,42 +662,105 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Drag handle
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppTheme.textMuted.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Record Payment', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.blueGrey.shade900)),
-                    IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close)),
+                    const Row(
+                      children: [
+                        Icon(Icons.payments_rounded, color: AppTheme.primary, size: 22),
+                        SizedBox(width: 10),
+                        Text('Record Payment', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: AppTheme.textPrimary)),
+                      ],
+                    ),
+                    GestureDetector(
+                      onTap: () => Navigator.pop(ctx),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppTheme.surfaceDark,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.close_rounded, color: AppTheme.textMuted, size: 18),
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.info_outline, color: Colors.orange.shade700, size: 20),
-                      const SizedBox(width: 12),
-                      Text('Total Due: ₹ ${totalDue.toStringAsFixed(2)}', style: TextStyle(color: Colors.orange.shade900, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                ),
                 const SizedBox(height: 24),
+                // Amount input — placed at the top for prominence
+                const Text('Amount Received', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textSecondary)),
+                const SizedBox(height: 8),
                 TextFormField(
                   controller: amountController,
                   focusNode: focusNode,
                   autofocus: true,
-                  keyboardType: TextInputType.phone, // Phone type is often more reliable for triggering the numpad on Android
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  keyboardType: TextInputType.phone,
+                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: AppTheme.textPrimary, letterSpacing: -0.5),
                   onTap: () {
                     SystemChannels.textInput.invokeMethod('TextInput.show');
                   },
                   decoration: InputDecoration(
-                    labelText: 'Amount Received',
-                    prefixIcon: const Icon(Icons.currency_rupee),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                    hintText: '0',
+                    hintStyle: TextStyle(color: AppTheme.textMuted.withValues(alpha: 0.4), fontSize: 28, fontWeight: FontWeight.w900),
+                    prefixIcon: Container(
+                      padding: const EdgeInsets.all(12),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.currency_rupee, color: AppTheme.primary, size: 18),
+                      ),
+                    ),
+                    filled: true,
+                    fillColor: AppTheme.surfaceDark,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(color: AppTheme.primary.withValues(alpha: 0.5), width: 1.5),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                  ),
+                  validator: (val) {
+                    if (val == null || val.trim().isEmpty) return 'Enter an amount';
+                    final parsed = double.tryParse(val.trim());
+                    if (parsed == null || parsed <= 0) return 'Enter a valid amount';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                // Total due info
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppTheme.primary.withValues(alpha: 0.15)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.account_balance_wallet_rounded, color: AppTheme.primary.withValues(alpha: 0.7), size: 20),
+                      const SizedBox(width: 12),
+                      const Text('Total Due', style: TextStyle(color: AppTheme.textSecondary, fontWeight: FontWeight.w600, fontSize: 14)),
+                      const Spacer(),
+                      Text('₹ ${totalDue.toStringAsFixed(2)}', style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.w900, fontSize: 16)),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -706,17 +769,19 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                     if (formKey.currentState!.validate()) {
                       final amount = double.parse(amountController.text.trim());
                       Navigator.pop(ctx);
-                      _showConfirmPaymentDialog(context, amount, totalDue);
+                      _showConfirmPaymentDialog(amount, totalDue);
                     }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primary,
                     foregroundColor: Colors.white,
                     minimumSize: const Size(double.infinity, 54),
+                    elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: const Text('Next Step', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
+                const SizedBox(height: 8),
               ],
             ),
           ),
@@ -725,85 +790,132 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     );
   }
 
-  void _showConfirmPaymentDialog(BuildContext context, double amount, double totalDue) {
+  void _showConfirmPaymentDialog(double amount, double totalDue) {
+    if (!mounted) return;
     final remaining = totalDue - amount;
+    
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Confirm Payment', style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: AppTheme.cardBg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+        actionsPadding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle_outline, color: Colors.green, size: 52),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.green.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.check_circle_rounded, color: Colors.green, size: 48),
+            ),
+            const SizedBox(height: 20),
+            const Text('Confirm Payment', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: AppTheme.textPrimary)),
             const SizedBox(height: 16),
             Text(
               '₹ ${amount.toStringAsFixed(2)}',
-              style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.green),
+              style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900, color: Colors.green, letterSpacing: -1),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               'received from ${widget.customer.name.split(' ').first}',
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+              style: const TextStyle(color: AppTheme.textMuted, fontSize: 14, fontWeight: FontWeight.w500),
             ),
-            if (remaining > 0) ...[
-              const SizedBox(height: 16),
+            const SizedBox(height: 20),
+            if (remaining > 0)
               Container(
-                padding: const EdgeInsets.all(10),
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.red.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.red.withValues(alpha: 0.15)),
                 ),
-                child: Text(
-                  'Remaining balance: ₹ ${remaining.toStringAsFixed(2)}',
-                  style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.w600),
-                  textAlign: TextAlign.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.info_outline_rounded, color: Colors.red.shade300, size: 16),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Remaining: ₹ ${remaining.toStringAsFixed(2)}',
+                      style: TextStyle(color: Colors.red.shade300, fontWeight: FontWeight.w700, fontSize: 14),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.green.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.green.withValues(alpha: 0.15)),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.check_circle_rounded, color: Colors.green, size: 16),
+                    SizedBox(width: 8),
+                    Text(
+                      'Bill fully cleared! ✓',
+                      style: TextStyle(color: Colors.green, fontWeight: FontWeight.w700, fontSize: 14),
+                    ),
+                  ],
                 ),
               ),
-            ] else ...[
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.green.shade50,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  'Bill fully cleared! ✓',
-                  style: TextStyle(color: Colors.green.shade700, fontWeight: FontWeight.w600),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Go Back'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              Navigator.pop(ctx);
-              await _db.recordPayment(widget.customer.id, amount);
-              if (mounted) {
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text('✓ ₹ ${amount.toStringAsFixed(2)} payment recorded!'),
-                    backgroundColor: Colors.green.shade700,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.textMuted,
+                    side: BorderSide(color: AppTheme.textMuted.withValues(alpha: 0.3)),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green.shade700,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            child: const Text('Confirm & Save'),
+                  child: const Text('Go Back', style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    final navigator = Navigator.of(ctx);
+                    navigator.pop(); // Close the dialog first
+                    
+                    await _db.recordPayment(widget.customer.id, amount);
+                    
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('✓ ₹ ${amount.toStringAsFixed(2)} payment recorded!'),
+                          backgroundColor: Colors.green.shade700,
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      );
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green.shade700,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: const Text('Confirm', style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
           ),
         ],
       ),

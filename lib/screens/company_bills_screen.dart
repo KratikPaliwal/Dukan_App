@@ -290,6 +290,89 @@ class _CompanyBillsScreenState extends State<CompanyBillsScreen> {
     );
   }
 
+  void _showAddCompanyDialog(BuildContext context, LanguageProvider lp) {
+    // Left empty or handled elsewhere
+  }
+
+  Future<ImageSource?> _showImageSourceActionSheet(BuildContext context, LanguageProvider lp) {
+    return showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: AppTheme.cardBg,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.textMuted.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              lp.translate('select_image_source'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.textSecondary),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildSourceOption(
+                  icon: Icons.camera_alt_rounded,
+                  label: lp.translate('camera'),
+                  onTap: () => Navigator.pop(ctx, ImageSource.camera),
+                ),
+                _buildSourceOption(
+                  icon: Icons.photo_library_rounded,
+                  label: lp.translate('gallery'),
+                  onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSourceOption({required IconData icon, required String label, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: 120,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceDark,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppTheme.divider, width: 0.5),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: AppTheme.primary, size: 32),
+            const SizedBox(height: 10),
+            Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppTheme.textPrimary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showAddBillDialog(BuildContext context, LanguageProvider lp) {
     final amountController = TextEditingController();
     File? selectedImage;
@@ -309,7 +392,7 @@ class _CompanyBillsScreenState extends State<CompanyBillsScreen> {
             top: 32,
             left: 24,
             right: 24,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 32,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 32,
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -358,11 +441,14 @@ class _CompanyBillsScreenState extends State<CompanyBillsScreen> {
                 const SizedBox(height: 16),
                 InkWell(
                   onTap: () async {
+                    final source = await _showImageSourceActionSheet(context, lp);
+                    if (source == null) return;
+                    
                     final picked = await _picker.pickImage(
-                      source: ImageSource.gallery,
-                      maxWidth: 800, // Resize to reasonable width
-                      maxHeight: 800, // Resize to reasonable height
-                      imageQuality: 70, // Compress quality to save space
+                      source: source,
+                      maxWidth: 800,
+                      maxHeight: 800,
+                      imageQuality: 70,
                     );
                     if (picked != null) setModalState(() => selectedImage = File(picked.path));
                   },
@@ -397,6 +483,8 @@ class _CompanyBillsScreenState extends State<CompanyBillsScreen> {
                     onPressed: () async {
                       if (amountController.text.isEmpty) return;
                       
+                      final navigator = Navigator.of(context);
+                      
                       showDialog(
                         context: context,
                         barrierDismissible: false,
@@ -420,12 +508,12 @@ class _CompanyBillsScreenState extends State<CompanyBillsScreen> {
 
                         await _db.addCompanyBill(bill);
                         if (context.mounted) {
-                          Navigator.pop(context); // Pop loading
-                          Navigator.pop(context); // Pop sheet
+                          navigator.pop(); // Pop loading
+                          navigator.pop(); // Pop sheet
                         }
                       } catch (e) {
                         if (context.mounted) {
-                          Navigator.pop(context); // Pop loading
+                          navigator.pop(); // Pop loading
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text('Error: $e'),

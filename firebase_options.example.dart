@@ -2,10 +2,7 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
-/// SETUP INSTRUCTIONS:
-/// 1. Go to https://console.firebase.google.com
-/// 2. Select your project
-/// 3. Add an Android app and download google-services.json
+
 ///    → Place it at: android/app/google-services.json
 /// 4. Run: flutterfire configure
 /// 5. Copy this file as lib/firebase_options.dart and fill in your values

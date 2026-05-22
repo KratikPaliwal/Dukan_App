@@ -200,7 +200,7 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
           top: 32,
           left: 24,
           right: 24,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 32,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 32,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -228,6 +228,8 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
                 onPressed: () async {
                   if (nameController.text.trim().isEmpty) return;
                   
+                  final navigator = Navigator.of(context);
+                  
                   showDialog(
                     context: context,
                     barrierDismissible: false,
@@ -242,12 +244,12 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
 
                     await _db.addCompany(company);
                     if (context.mounted) {
-                      Navigator.pop(context); // Pop loading
-                      Navigator.pop(context); // Pop sheet
+                      navigator.pop(); // Pop loading dialog
+                      navigator.pop(); // Pop bottom sheet
                     }
                   } catch (e) {
                     if (context.mounted) {
-                      Navigator.pop(context); // Pop loading
+                      navigator.pop(); // Pop loading dialog
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('Error: $e'),

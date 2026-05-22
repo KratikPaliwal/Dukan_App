@@ -117,6 +117,10 @@ class LanguageProvider with ChangeNotifier {
       'all': 'All',
       'this_week': 'This Week',
       'this_month': 'This Month',
+      'select_milk_type': 'Select Milk Type',
+      'select_image_source': 'Select Image Source',
+      'camera': 'Camera',
+      'gallery': 'Gallery',
     },
     'hi': {
       'app_title': 'पालीवाल दूध डेयरी',
@@ -185,6 +189,10 @@ class LanguageProvider with ChangeNotifier {
       'all': 'सभी',
       'this_week': 'इस सप्ताह',
       'this_month': 'इस महीने',
+      'select_milk_type': 'दूध का प्रकार चुनें',
+      'select_image_source': 'फोटो कहाँ से चुनें?',
+      'camera': 'कैमरा',
+      'gallery': 'गेलरी',
     }
   };
 }

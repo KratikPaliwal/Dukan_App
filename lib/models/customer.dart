@@ -9,6 +9,7 @@ class Customer {
   final String addressHindi;
   final double dailyQuantity;
   final double pricePerLiter;
+  final String milkType;
   final double previousBalance;
   final DateTime createdAt;
   final DateTime? paidUntil;
@@ -22,6 +23,7 @@ class Customer {
     required this.addressHindi,
     required this.dailyQuantity,
     required this.pricePerLiter,
+    this.milkType = '',
     this.previousBalance = 0.0,
     required this.createdAt,
     this.paidUntil,
@@ -37,6 +39,7 @@ class Customer {
       'addressHindi': addressHindi,
       'dailyQuantity': dailyQuantity,
       'pricePerLiter': pricePerLiter,
+      'milkType': milkType,
       'previousBalance': previousBalance,
       'createdAt': Timestamp.fromDate(createdAt),
       'paidUntil': paidUntil != null ? Timestamp.fromDate(paidUntil!) : null,
@@ -53,6 +56,7 @@ class Customer {
       addressHindi: map['addressHindi'] ?? map['addressHi'] ?? '',
       dailyQuantity: (map['dailyQuantity'] ?? 0.0).toDouble(),
       pricePerLiter: (map['pricePerLiter'] ?? 0.0).toDouble(),
+      milkType: map['milkType'] ?? '',
       previousBalance: (map['previousBalance'] ?? 0.0).toDouble(),
       createdAt: (map['createdAt'] as Timestamp? ?? Timestamp.now()).toDate(),
       paidUntil: map['paidUntil'] != null ? (map['paidUntil'] as Timestamp).toDate() : null,
